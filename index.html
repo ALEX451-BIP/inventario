@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario Fábrica | Sistema de Gestión</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-50: #eff6ff;
+            --primary-100: #dbeafe;
+            --primary-500: #3b82f6;
+            --primary-600: #2563eb;
+            --primary-700: #1d4ed8;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-700: #374151;
+            --gray-900: #111827;
+            --success-500: #10b981;
+            --warning-500: #f59e0b;
+            --danger-500: #ef4444;
+            --danger-600: #dc2626;
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            --radius-lg: 12px;
+            --radius-md: 8px;
+            --radius-sm: 6px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: var(--gray-50);
+            color: var(--gray-900);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* Layout Principal */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Moderna */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--gray-900) 0%, #1a202c 100%);
+            color: white;
+            padding: 1.5rem 0;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 50;
+            transition: var(--transition);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .logo-container {
+            padding: 0 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-500);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .logo-text h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .logo-text span {
+            color: var(--primary-500);
+            font-weight: 800;
+        }
+
+        .logo-text p {
+            font-size: 0.75rem;
+            color: var(--gray-400);
+            margin-top: 2px;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 0 1rem;
+        }
+
+        .nav-item {
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.875rem 1rem;
+            color: var(--gray-300);
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .nav-link.active {
+            background: var(--primary-600);
+            color: white;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+        }
+
+        .nav-link i {
+            width: 20px;
+            font-size: 1.1rem;
+        }
+
+        .sidebar-footer {
+            padding: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: auto;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-500);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .user-info h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .user-info p {
+            font-size: 0.75rem;
+            color: var(--gray-400);
+        }
+
+        /* Contenido Principal */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+            max-width: calc(100vw - var(--sidebar-width));
+        }
+
+        /* Header Mejorado */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .page-title h2 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            letter-spacing: -0.025em;
+        }
+
+        .page-title p {
+            color: var(--gray-500);
+            margin-top: 0.5rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        /* Botones Mejorados */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.875rem;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            letter-spacing: 0.025em;
+        }
+
+        .btn i {
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-600);
+            color: white;
+            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-700);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--gray-700);
+            border: 1px solid var(--gray-300);
+        }
+
+        .btn-outline:hover {
+            background: var(--gray-50);
+            border-color: var(--gray-400);
+        }
+
+        .btn-success {
+            background: var(--success-500);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #0da271;
+            transform: translateY(-1px);
+        }
+
+        /* Stats Cards Modernas */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--gray-200);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--card-color, var(--primary-500));
+        }
+
+        .stat-card:nth-child(1) { --card-color: var(--primary-500); }
+        .stat-card:nth-child(2) { --card-color: var(--success-500); }
+        .stat-card:nth-child(3) { --card-color: var(--warning-500); }
+        .stat-card:nth-child(4) { --card-color: var(--danger-500); }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--card-color);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+            opacity: 0.9;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--success-500);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+            font-weight: 500;
+        }
+
+        /* Tablas Mejoradas */
+        .card {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--gray-200);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: var(--radius-md);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .table th {
+            background: var(--gray-50);
+            padding: 1rem 1.5rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--gray-700);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .table td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            color: var(--gray-700);
+        }
+
+        .table tbody tr {
+            transition: var(--transition);
+        }
+
+        .table tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Badges Mejorados */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.025em;
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        /* FAB Button */
+        .fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            background: var(--primary-600);
+            color: white;
+            border-radius: 50%;
+            border: none;
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .fab:hover {
+            background: var(--primary-700);
+            transform: scale(1.1);
+            box-shadow: 0 12px 24px rgba(59, 130, 246, 0.5);
+        }
+
+        /* Charts Container */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--gray-200);
+        }
+
+        .chart-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-header h4 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        /* Alertas Mejoradas */
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            border-color: var(--success-500);
+            color: #065f46;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border-color: var(--warning-500);
+            color: #92400e;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            border-color: var(--danger-500);
+            color: #991b1b;
+        }
+
+        .alert i {
+            font-size: 1.25rem;
+        }
+
+        /* Modal Perfeccionado */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray-500);
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .close-modal:hover {
+            color: var(--gray-700);
+            background: var(--gray-100);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        /* Formularios Mejorados */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                max-width: 100%;
+            }
+            
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animaciones adicionales */
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        .slide-in-left {
+            animation: slideInLeft 0.3s ease;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Tab Navigation */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--gray-200);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            border-bottom: 2px solid transparent;
+            color: var(--gray-500);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tab:hover {
+            color: var(--gray-700);
+        }
+
+        .tab.active {
+            color: var(--primary-600);
+            border-bottom-color: var(--primary-600);
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray-500);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Skeleton Loading */
+        .skeleton {
+            background: linear-gradient(90deg, var(--gray-200) 25%, var(--gray-300) 50%, var(--gray-200) 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: var(--radius-md);
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-industry"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>Inventario<span>Pro</span></h1>
+                        <p>Sistema de Gestión</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <div class="nav-item">
+                    <a href="#" class="nav-link active" data-page="dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" data-page="products">
+                        <i class="fas fa-boxes"></i>
+                        <span>Productos</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" data-page="categories">
+                        <i class="fas fa-tags"></i>
+                        <span>Categorías</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" data-page="movements">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>Movimientos</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" data-page="reports">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Reportes</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" data-page="suppliers">
+                        <i class="fas fa-truck"></i>
+                        <span>Proveedores</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" data-page="settings">
+                        <i class="fas fa-cog"></i>
+                        <span>Configuración</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">JP</div>
+                    <div class="user-info">
+                        <h4>Juan Pérez</h4>
+                        <p>Administrador</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Contenido Principal -->
+        <main class="main-content">
+            <!-- Header -->
+            <div class="page-header">
+                <div class="page-title">
+                    <h2>Dashboard de Inventario</h2>
+                    <p>Resumen completo y análisis de tu inventario</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline">
+                        <i class="fas fa-download"></i> Exportar
+                    </button>
+                    <button class="btn btn-primary" id="quick-action">
+                        <i class="fas fa-bolt"></i> Acción Rápida
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alertas -->
+            <div class="alert alert-warning" id="stock-alert">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>3 productos tienen stock crítico. Revisa la sección de alertas.</span>
+            </div>
+
+            <!-- Estadísticas -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon">
+                            <i class="fas fa-boxes"></i>
+                        </div>
+                        <div class="stat-trend">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>12%</span>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="total-products">48</div>
+                    <div class="stat-label">Productos Totales</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-trend">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>8%</span>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="total-value">$24,580</div>
+                    <div class="stat-label">Valor del Inventario</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-trend">
+                            <i class="fas fa-arrow-down"></i>
+                            <span>5%</span>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="low-stock">3</div>
+                    <div class="stat-label">Stock Crítico</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <div class="stat-trend">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>15%</span>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="today-movements">24</div>
+                    <div class="stat-label">Movimientos Hoy</div>
+                </div>
+            </div>
+
+            <!-- Gráficos -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>Tendencias de Stock</h4>
+                    </div>
+                    <canvas id="stockTrendChart" height="250"></canvas>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h4>Distribución por Categoría</h4>
+                    </div>
+                    <canvas id="categoryChart" height="250"></canvas>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="tabs">
+                <div class="tab active" data-tab="movements">Movimientos Recientes</div>
+                <div class="tab" data-tab="low-stock">Productos con Stock Bajo</div>
+                <div class="tab" data-tab="alerts">Alertas</div>
+            </div>
+
+            <!-- Contenido de Tabs -->
+            <div class="card">
+                <div class="card-body">
+                    <!-- Movimientos Recientes -->
+                    <div class="tab-content active" id="movements-content">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Producto</th>
+                                        <th>Tipo</th>
+                                        <th>Cantidad</th>
+                                        <th>Usuario</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-movements">
+                                    <!-- Datos cargados por JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Stock Bajo -->
+                    <div class="tab-content" id="low-stock-content">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Categoría</th>
+                                        <th>Stock Actual</th>
+                                        <th>Stock Mínimo</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="low-stock-items">
+                                    <!-- Datos cargados por JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Alertas -->
+                    <div class="tab-content" id="alerts-content">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Tipo</th>
+                                        <th>Descripción</th>
+                                        <th>Fecha</th>
+                                        <th>Prioridad</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="alerts-list">
+                                    <!-- Datos cargados por JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- FAB Button -->
+    <button class="fab" id="fab-add">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <!-- Modales se mantienen igual que antes pero con clases actualizadas -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="product-modal-title">Agregar Producto</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="product-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Código</label>
+                            <input type="text" class="form-control" id="product-code" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nombre</label>
+                            <input type="text" class="form-control" id="product-name" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Categoría</label>
+                        <select class="form-control" id="product-category" required>
+                            <option value="">Seleccionar...</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Stock</label>
+                            <input type="number" class="form-control" id="product-stock" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Stock Mínimo</label>
+                            <input type="number" class="form-control" id="product-min-stock" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            Guardar Producto
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de ejemplo mejorados
+        const inventoryData = {
+            products: [
+                {id: 1, code: "PROD-001", name: "Tornillos Acero 3/8", categoryId: 1, stock: 1250, minStock: 200, price: 0.15, status: "normal"},
+                {id: 2, code: "PROD-002", name: "Tuercas Hexagonales", categoryId: 1, stock: 850, minStock: 150, price: 0.08, status: "normal"},
+                {id: 3, code: "PROD-003", name: "Motor Eléctrico 5HP", categoryId: 2, stock: 8, minStock: 2, price: 850, status: "low"},
+                {id: 4, code: "PROD-004", name: "Rodamiento 6205", categoryId: 3, stock: 45, minStock: 10, price: 12.5, status: "normal"},
+                {id: 5, code: "PROD-005", name: "Sensor Proximidad", categoryId: 4, stock: 18, minStock: 5, price: 65, status: "low"},
+                {id: 6, code: "PROD-006", name: "Válvula Solenoide", categoryId: 5, stock: 12, minStock: 5, price: 125, status: "normal"}
+            ],
+            categories: [
+                {id: 1, name: "Tornillería", color: "#3B82F6"},
+                {id: 2, name: "Motores", color: "#10B981"},
+                {id: 3, name: "Transmisión", color: "#F59E0B"},
+                {id: 4, name: "Sensores", color: "#8B5CF6"},
+                {id: 5, name: "Válvulas", color: "#EF4444"}
+            ],
+            movements: [
+                {id: 1, date: "2024-01-15T09:30:00", type: "entry", productId: 1, quantity: 500, user: "Juan Pérez"},
+                {id: 2, date: "2024-01-15T14:20:00", type: "exit", productId: 1, quantity: 150, user: "María González"},
+                {id: 3, date: "2024-01-16T10:15:00", type: "entry", productId: 3, quantity: 2, user: "Carlos López"},
+                {id: 4, date: "2024-01-16T11:45:00", type: "exit", productId: 4, quantity: 8, user: "Ana Rodríguez"}
+            ],
+            alerts: [
+                {id: 1, type: "stock", message: "Stock crítico en Motor Eléctrico 5HP", date: "2024-01-16", priority: "high"},
+                {id: 2, type: "expiration", message: "Productos próximos a vencer", date: "2024-01-15", priority: "medium"},
+                {id: 3, type: "order", message: "Pedido pendiente de confirmación", date: "2024-01-14", priority: "low"}
+            ]
+        };
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configurar gráficos
+            initializeCharts();
+            
+            // Cargar datos iniciales
+            loadDashboardData();
+            
+            // Configurar navegación
+            setupNavigation();
+            
+            // Configurar tabs
+            setupTabs();
+            
+            // Configurar eventos
+            setupEventListeners();
+        });
+
+        // Inicializar gráficos
+        function initializeCharts() {
+            // Gráfico de tendencias
+            const trendCtx = document.getElementById('stockTrendChart').getContext('2d');
+            new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Entradas',
+                        data: [65, 78, 66, 79, 82, 85],
+                        borderColor: '#10B981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4
+                    }, {
+                        label: 'Salidas',
+                        data: [50, 62, 58, 65, 68, 70],
+                        borderColor: '#EF4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                drawBorder: false
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Gráfico de categorías
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            new Chart(categoryCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: inventoryData.categories.map(c => c.name),
+                    datasets: [{
+                        data: [8, 3, 5, 4, 2],
+                        backgroundColor: inventoryData.categories.map(c => c.color),
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'right'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Cargar datos del dashboard
+        function loadDashboardData() {
+            // Actualizar estadísticas
+            updateStatistics();
+            
+            // Cargar movimientos recientes
+            loadRecentMovements();
+            
+            // Cargar productos con stock bajo
+            loadLowStockItems();
+            
+            // Cargar alertas
+            loadAlerts();
+        }
+
+        // Actualizar estadísticas
+        function updateStatistics() {
+            const totalProducts = inventoryData.products.length;
+            const totalValue = inventoryData.products.reduce((sum, p) => sum + (p.stock * p.price), 0);
+            const lowStock = inventoryData.products.filter(p => p.status === 'low').length;
+            const todayMovements = inventoryData.movements.filter(m => 
+                new Date(m.date).toDateString() === new Date().toDateString()
+            ).length;
+
+            document.getElementById('total-products').textContent = totalProducts;
+            document.getElementById('total-value').textContent = `$${totalValue.toLocaleString('es-ES', {minimumFractionDigits: 2})}`;
+            document.getElementById('low-stock').textContent = lowStock;
+            document.getElementById('today-movements').textContent = todayMovements;
+        }
+
+        // Cargar movimientos recientes
+        function loadRecentMovements() {
+            const tbody = document.getElementById('recent-movements');
+            tbody.innerHTML = '';
+
+            const recentMovements = [...inventoryData.movements]
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 5);
+
+            recentMovements.forEach(movement => {
+                const product = inventoryData.products.find(p => p.id === movement.productId);
+                const row = document.createElement('tr');
+                
+                const date = new Date(movement.date);
+                const formattedDate = `${date.getDate().toString().padStart(2, '0')}/${(date.getMonth()+1).toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+                
+                const typeBadge = movement.type === 'entry' ? 
+                    '<span class="badge badge-success">Entrada</span>' : 
+                    '<span class="badge badge-danger">Salida</span>';
+
+                row.innerHTML = `
+                    <td>${formattedDate}</td>
+                    <td>${product ? product.name : 'N/A'}</td>
+                    <td>${typeBadge}</td>
+                    <td>${movement.quantity}</td>
+                    <td>${movement.user}</td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // Cargar productos con stock bajo
+        function loadLowStockItems() {
+            const tbody = document.getElementById('low-stock-items');
+            tbody.innerHTML = '';
+
+            const lowStockProducts = inventoryData.products.filter(p => p.status === 'low');
+
+            lowStockProducts.forEach(product => {
+                const category = inventoryData.categories.find(c => c.id === product.categoryId);
+                const row = document.createElement('tr');
+                
+                const status = product.stock <= product.minStock * 0.5 ? 
+                    '<span class="badge badge-danger">Crítico</span>' : 
+                    '<span class="badge badge-warning">Bajo</span>';
+
+                row.innerHTML = `
+                    <td>${product.name}</td>
+                    <td>${category ? category.name : 'N/A'}</td>
+                    <td>${product.stock}</td>
+                    <td>${product.minStock}</td>
+                    <td>${status}</td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // Cargar alertas
+        function loadAlerts() {
+            const tbody = document.getElementById('alerts-list');
+            tbody.innerHTML = '';
+
+            inventoryData.alerts.forEach(alert => {
+                const row = document.createElement('tr');
+                
+                const priorityBadge = alert.priority === 'high' ? 
+                    '<span class="badge badge-danger">Alta</span>' : 
+                    alert.priority === 'medium' ? 
+                    '<span class="badge badge-warning">Media</span>' : 
+                    '<span class="badge badge-info">Baja</span>';
+
+                row.innerHTML = `
+                    <td><i class="fas fa-exclamation-circle"></i> ${alert.type === 'stock' ? 'Stock' : 'General'}</td>
+                    <td>${alert.message}</td>
+                    <td>${alert.date}</td>
+                    <td>${priorityBadge}</td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // Configurar navegación
+        function setupNavigation() {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.dataset.page;
+                    
+                    // Actualizar estado activo
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Actualizar título de página
+                    updatePageTitle(page);
+                });
+            });
+        }
+
+        // Configurar tabs
+        function setupTabs() {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.dataset.tab;
+                    
+                    // Actualizar tabs
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Mostrar contenido correspondiente
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    document.getElementById(`${tabId}-content`).classList.add('active');
+                });
+            });
+        }
+
+        // Actualizar título de página
+        function updatePageTitle(page) {
+            const titles = {
+                dashboard: 'Dashboard de Inventario',
+                products: 'Gestión de Productos',
+                categories: 'Categorías',
+                movements: 'Movimientos',
+                reports: 'Reportes',
+                suppliers: 'Proveedores',
+                settings: 'Configuración'
+            };
+            
+            const descriptions = {
+                dashboard: 'Resumen completo y análisis de tu inventario',
+                products: 'Gestiona todos los productos del inventario',
+                categories: 'Organiza productos por categorías',
+                movements: 'Registro de entradas y salidas',
+                reports: 'Reportes y análisis detallados',
+                suppliers: 'Gestión de proveedores',
+                settings: 'Configuración del sistema'
+            };
+
+            document.querySelector('.page-title h2').textContent = titles[page] || 'Inventario Pro';
+            document.querySelector('.page-title p').textContent = descriptions[page] || 'Sistema de gestión';
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // FAB Button
+            document.getElementById('fab-add').addEventListener('click', function() {
+                document.getElementById('product-modal').style.display = 'flex';
+            });
+
+            // Cerrar modal
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    this.closest('.modal').style.display = 'none';
+                });
+            });
+
+            // Cerrar modal al hacer clic fuera
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.style.display = 'none';
+                    }
+                });
+            });
+
+            // Formulario de producto
+            document.getElementById('product-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                // Aquí iría la lógica para guardar el producto
+                alert('Producto guardado exitosamente');
+                document.getElementById('product-modal').style.display = 'none';
+            });
+
+            // Botón de acción rápida
+            document.getElementById('quick-action').addEventListener('click', function() {
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Procesando...';
+                this.disabled = true;
+                
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fas fa-bolt"></i> Acción Rápida';
+                    this.disabled = false;
+                    showNotification('Acción completada exitosamente', 'success');
+                }, 1500);
+            });
+        }
+
+        // Mostrar notificación
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type}`;
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.zIndex = '10000';
+            notification.style.maxWidth = '300px';
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Actualizar estadísticas en tiempo real
+        setInterval(() => {
+            const todayMovements = inventoryData.movements.filter(m => 
+                new Date(m.date).toDateString() === new Date().toDateString()
+            ).length;
+            
+            document.getElementById('today-movements').textContent = todayMovements;
+            
+            // Simular algún cambio aleatorio
+            if (Math.random() > 0.7) {
+                const randomProduct = inventoryData.products[Math.floor(Math.random() * inventoryData.products.length)];
+                const newStock = Math.max(0, randomProduct.stock + (Math.random() > 0.5 ? 10 : -10));
+                randomProduct.stock = newStock;
+                
+                const totalValue = inventoryData.products.reduce((sum, p) => sum + (p.stock * p.price), 0);
+                document.getElementById('total-value').textContent = `$${totalValue.toLocaleString('es-ES', {minimumFractionDigits: 2})}`;
+            }
+        }, 10000);
+    </script>
+</body>
+</html>
